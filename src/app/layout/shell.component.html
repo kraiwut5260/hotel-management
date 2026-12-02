@@ -1,0 +1,211 @@
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <span class="mark">A</span>
+      <div>
+        <strong>{{ data.data()?.meta?.hotelName || 'Aurora Grand' }}</strong>
+        <small>Hotel OS · Angular 19</small>
+      </div>
+    </div>
+
+    <nav>
+      <button type="button" class="nav-btn hero" (click)="openDashboard()">
+        <span class="ico">◈</span>
+        <span>
+          <b>Dashboard</b>
+          <i>ภาพรวมระบบ</i>
+        </span>
+      </button>
+
+      <p class="group">Operations</p>
+      <button type="button" class="nav-btn" (click)="popup.open('checkinout')">
+        <span class="ico">⇄</span>
+        <span><b>Check-In / Out</b><i>เข้า-ออก</i></span>
+      </button>
+      <button type="button" class="nav-btn" (click)="popup.open('queue')">
+        <span class="ico">☰</span>
+        <span><b>Queue</b><i>คิวบริการ</i></span>
+      </button>
+      <button type="button" class="nav-btn" (click)="popup.open('schedule')">
+        <span class="ico">◷</span>
+        <span><b>Work Schedule</b><i>ตารางพนักงาน</i></span>
+      </button>
+      <button type="button" class="nav-btn" (click)="popup.open('pos')">
+        <span class="ico">🍽</span>
+        <span><b>Restaurant / POS</b><i>ร้านอาหาร</i></span>
+      </button>
+
+      <p class="group">Master data</p>
+      @for (m of modules; track m.id) {
+        <button type="button" class="nav-btn" (click)="popup.openModule(m)">
+          <span class="ico" [style.color]="m.accent">●</span>
+          <span>
+            <b>{{ m.title }}</b>
+            <i>{{ m.titleTh }}</i>
+          </span>
+        </button>
+      }
+
+      <p class="group">System</p>
+      <button type="button" class="nav-btn" (click)="openSystem()">
+        <span class="ico">⇪</span>
+        <span><b>Import / Export</b><i>Full System JSON</i></span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="stage">
+    <header class="top">
+      <div>
+        <p class="kicker">Aurora Grand Hotel Management</p>
+        <h1>ทุกเมนูเปิดเป็น Popup · Data JSON ครบระบบ</h1>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill" (click)="openDashboard()">Open Dashboard</button>
+        <button type="button" class="pill ghost" (click)="exportAll()">Export All</button>
+      </div>
+    </header>
+
+    <section class="hero-board">
+      <div class="hero-copy">
+        <h2>{{ data.data()?.meta?.hotelName }}</h2>
+        <p>
+          Room · Reservation · Guest · Billing · Housekeeping · POS · Employees · Schedule · Queue · Treatment Rooms
+          — คลิกเมนูด้านซ้ายเพื่อเปิด Popup
+        </p>
+        <div class="cta">
+          <button type="button" (click)="openDashboard()">Dashboard</button>
+          <button type="button" class="alt" (click)="popup.openModule(modules[0])">Rooms</button>
+          <button type="button" class="alt" (click)="popup.openModule(modules[1])">Reservations</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        @let s = data.stats();
+        <article><span>Rooms free</span><strong>{{ s.available }}/{{ s.rooms }}</strong></article>
+        <article><span>Active bookings</span><strong>{{ s.reservations }}</strong></article>
+        <article><span>Guests</span><strong>{{ s.guests }}</strong></article>
+        <article><span>Staff on roster</span><strong>{{ s.employees }}</strong></article>
+        <article><span>Queue waiting</span><strong>{{ s.queueWaiting }}</strong></article>
+        <article><span>Payments</span><strong>฿{{ s.revenue | number }}</strong></article>
+      </div>
+    </section>
+
+    <section class="tiles">
+      @for (m of modules; track m.id) {
+        <button type="button" class="tile" (click)="popup.openModule(m)" [style.--a]="m.accent">
+          <b>{{ m.title }}</b>
+          <span>{{ m.titleTh }}</span>
+          <small>{{ m.description }}</small>
+        </button>
+      }
+      <button type="button" class="tile" style="--a:#0f766e" (click)="popup.open('checkinout')">
+        <b>Check-In / Out</b><span>เช็คอิน-เอาท์</span><small>Quick actions + log</small>
+      </button>
+      <button type="button" class="tile" style="--a:#ea580c" (click)="popup.open('pos')">
+        <b>Restaurant POS</b><span>จุดขาย</span><small>สั่งอาหาร + ออเดอร์</small>
+      </button>
+      <button type="button" class="tile" style="--a:#ca8a04" (click)="popup.open('schedule')">
+        <b>Work Schedule</b><span>ตารางงาน</span><small>กะ Day / Afternoon / Night</small>
+      </button>
+      <button type="button" class="tile" style="--a:#7c3aed" (click)="popup.open('queue')">
+        <b>Queue</b><span>คิว</span><small>Front desk · Spa · Restaurant</small>
+      </button>
+    </section>
+  </main>
+</div>
+
+@let st = popup.state();
+<app-popup
+  [open]="st.open && st.kind === 'dashboard'"
+  title="Dashboard"
+  subtitle="ภาพรวมโรงแรมแบบเรียลไทม์จาก Data JSON"
+  eyebrow="Overview"
+  accent="#0d9488"
+  [wide]="true"
+  (closed)="popup.close()"
+>
+  <app-dashboard-panel />
+</app-popup>
+
+<app-popup
+  [open]="st.open && st.kind === 'module' && !!st.module"
+  [title]="st.module?.title || ''"
+  [subtitle]="st.module?.titleTh + ' · ' + (st.module?.description || '')"
+  eyebrow="Master Data"
+  [accent]="st.module?.accent || '#0d9488'"
+  [wide]="true"
+  (closed)="popup.close()"
+>
+  @if (st.module) {
+    <app-module-panel [module]="st.module" />
+  }
+</app-popup>
+
+<app-popup
+  [open]="st.open && st.kind === 'checkinout'"
+  title="Check-In / Check-Out"
+  subtitle="เช็คอิน-เช็คเอาท์พร้อมอัปเดตห้องและการจอง"
+  eyebrow="Front Desk"
+  accent="#0f766e"
+  [wide]="true"
+  (closed)="popup.close()"
+>
+  <app-checkinout-panel />
+</app-popup>
+
+<app-popup
+  [open]="st.open && st.kind === 'pos'"
+  title="Restaurant / POS"
+  subtitle="จุดขายร้านอาหาร + เมนู + ออเดอร์"
+  eyebrow="F&B"
+  accent="#ea580c"
+  [wide]="true"
+  (closed)="popup.close()"
+>
+  <app-pos-panel />
+</app-popup>
+
+<app-popup
+  [open]="st.open && st.kind === 'schedule'"
+  title="Employee Work Schedule"
+  subtitle="ตารางการทำงานของพนักงาน"
+  eyebrow="HR"
+  accent="#ca8a04"
+  [wide]="true"
+  (closed)="popup.close()"
+>
+  <app-schedule-panel />
+</app-popup>
+
+<app-popup
+  [open]="st.open && st.kind === 'queue'"
+  title="Service Queue"
+  subtitle="คิวหน้าเคาน์เตอร์ สปา และร้านอาหาร"
+  eyebrow="Queue"
+  accent="#7c3aed"
+  [wide]="true"
+  (closed)="popup.close()"
+>
+  <app-queue-panel />
+</app-popup>
+
+<app-popup
+  [open]="st.open && st.kind === 'system'"
+  title="Full System Import / Export"
+  subtitle="สำรองหรือโหลด Data JSON ทั้งระบบ"
+  eyebrow="Data"
+  accent="#12303a"
+  (closed)="popup.close()"
+>
+  <div class="sys">
+    <p>ไฟล์ seed: <code>assets/data/system-data.json</code> · ข้อมูลรันไทม์เก็บใน localStorage</p>
+    <div class="sys-actions">
+      <button type="button" class="pill" (click)="exportAll()">Export Full System JSON</button>
+      <label class="pill ghost file">
+        Import Full System JSON
+        <input type="file" accept="application/json,.json" hidden (change)="importAll($event)" />
+      </label>
+      <button type="button" class="pill danger" (click)="resetData()">Reset to Seed</button>
+    </div>
+  </div>
+</app-popup>
